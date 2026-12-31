@@ -292,21 +292,17 @@ convert_hazard_to_probability <- function(v_hazard_rate, time_unit = 1) {
 
 #' Interpolate Survival Curve for a Range of Ages
 #'
-#' This function fits a regression model to interpolate (calculate) the
-#' probability of dying for a range of user-specified ages. The fitted model
-#' regresses the cumulative hazard rate, which is transformed from the input
-#' survival function (curve), on the corresponding age.
-#' The cumulative hazard (\eqn{H(t)}) is related to the survival function
-#' (\eqn{S(t)}) by:
-#' \deqn{H(t) = -\log(S(t))}
-#' where \eqn{S(t)} is the survival probability up to time \eqn{t}.
+#' This function smooths log cumulative hazard over age and converts the
+#' predictions back to survival probabilities. It retains the time origin
+#' of the input survival curve. For conditional survival after the cure
+#' threshold, use \code{\link{calculate_markov_trace}}.
 #'
 #' @param survival_curve_ages A numeric vector representing the ages corresponding to the
 #' survival probabilities.
-#' @param survival_curve A numeric vector of mortality probabilities (the
-#' probability of dying) corresponding to `age`.
-#' @param target_ages A numeric vector of ages for which the hazard rates are to
-#' be predicted.
+#' @param survival_curve A numeric vector. Cumulative survival probabilities at the
+#' supplied ages. Values must be strictly between zero and one for the log cumulative
+#' hazard to be finite.
+#' @param target_ages A numeric vector. Ages at which to predict survival.
 #' @param interpolation_model A character string specifying the model to use for
 #' fitting the log cumulative hazard. Options are "gam" (default) for
 #' Generalized Additive Model and "spline" for spline model.
@@ -316,8 +312,7 @@ convert_hazard_to_probability <- function(v_hazard_rate, time_unit = 1) {
 #' (default) indicates no difference in mortality rates, while an SMR greater
 #' than 1 indicates higher mortality in the study population.
 #'
-#' @return A numeric vector of the interpolated survival function (curve).
-#' ages.
+#' @return A numeric vector of survival probabilities at the target ages.
 #'
 #' @importFrom mgcv s
 #' @export
@@ -330,7 +325,8 @@ convert_hazard_to_probability <- function(v_hazard_rate, time_unit = 1) {
 #' age <- df_lifeTable$`Age Group`
 #' mortality_probs <- df_lifeTable$`Both sexes`
 #' mortality_probs <- mortality_probs[age >= model_starting_age]
-#' age <- age[age >= model_starting_age]
+#' # Each annual probability contributes to survival at the next birthday.
+#' age <- age[age >= model_starting_age] + 1
 #'
 #' # Calculate the survival curve for the modeled cohort
 #' survival_curve <- NeuroblastomaPSM::get_lifeTable_survival_curve(
@@ -338,7 +334,7 @@ convert_hazard_to_probability <- function(v_hazard_rate, time_unit = 1) {
 #' )
 #'
 #' # Define output ages
-#' target_ages <- seq(model_starting_age, 29, 7/365)
+#' target_ages <- seq(min(age), 29, 7/365)
 #'
 #' # Interpolate Survival Curve
 #' v_interpolated_curve <- NeuroblastomaPSM::interpolate_survival_curve(
@@ -454,14 +450,15 @@ interpolate_survival_curve <- function(
 #' @param mortality_probs A numeric vector representing the mortality
 #' probabilities for each age or time point.
 #'
-#' @return A numeric vector representing the survival probabilities at each age
-#' or time point.
+#' @return Cumulative survival at the end of each input interval. For
+#' example, annual death probabilities starting at age 14 give survival
+#' probabilities at ages 15, 16 and so on.
 #' @export
 #'
 #' @examples
 #' \dontrun{
 #' # Define a vector of mortality probabilities
-#' mortality_probs <- df_lifeTable$`Both sexes`
+#' mortality_probs <- NeuroblastomaPSM::df_lifeTable_Jordan$`Both sexes`
 #'
 #' # Calculate the survival curve
 #' survival_curve <- NeuroblastomaPSM::get_lifeTable_survival_curve(

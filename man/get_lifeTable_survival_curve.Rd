@@ -11,8 +11,9 @@ get_lifeTable_survival_curve(mortality_probs)
 probabilities for each age or time point.}
 }
 \value{
-A numeric vector representing the survival probabilities at each age
-or time point.
+Cumulative survival at the end of each input interval. For
+example, annual death probabilities starting at age 14 give survival
+probabilities at ages 15, 16 and so on.
 }
 \description{
 This function calculates the survival curve from a given vector of mortality
@@ -31,7 +32,7 @@ where \eqn{q_i} is the mortality probability at time \eqn{i}.
 \examples{
 \dontrun{
 # Define a vector of mortality probabilities
-mortality_probs <- df_lifeTable$`Both sexes`
+mortality_probs <- NeuroblastomaPSM::df_lifeTable_Jordan$`Both sexes`
 
 # Calculate the survival curve
 survival_curve <- NeuroblastomaPSM::get_lifeTable_survival_curve(

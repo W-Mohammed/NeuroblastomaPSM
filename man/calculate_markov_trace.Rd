@@ -22,11 +22,22 @@ in the list \code{\link{l_psm_parameters}} in addition to:
 }
 \value{
 A data frame in wide format with columns for time, treatment, and
-states occupancy (`EFS`, `PPS`, `D`).
+state occupancy (`EFS`, `PPS`, `D`).
 }
 \description{
 This function calculates the state membership (Markov trace) for different
 health states based on predicted survival curves.
+}
+\details{
+At the cure threshold, each treatment retains its event-free
+(EFS) and post-progression (PPS) shares. After that time, only deaths
+reduce these shares. The threshold must coincide with a model time point
+when the horizon extends beyond it.
+
+The model interprets `df_life_table$probs` at age x as the probability
+of death before age x + 1. It assumes a constant hazard within each
+year of age and multiplies that hazard by `smr_EFS` or `smr_PPS`.
+Survival is conditional on being alive at the threshold.
 }
 \examples{
 \dontrun{
@@ -59,7 +70,7 @@ rbind(
   tail(df_markov_trace, n = 5)
 )
 
-# Define model parameters - longer time horizons triggers cure_threshold
+# Extend the horizon beyond the cure threshold
 params2 <- c(
   time_horizon = 25,
   cycle_length = 1/12,
@@ -85,4 +96,8 @@ rbind(
   tail(df_markov_trace2, n = 5)
 )
 }
+}
+\seealso{
+\code{\link{life_table_hazard}} for the background mortality
+  calculation after the cure threshold.
 }
