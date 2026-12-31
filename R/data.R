@@ -34,17 +34,19 @@
 
 #' Jordan Life Table 2019
 #'
-#' This dataset provides mortality rates for different age groups, split by sex. The data includes mortality rates for both sexes combined, as well as separately for males and females.
+#' The model uses the values for both sexes as annual death probabilities
+#' for the year starting at each listed age. This is an input assumption.
+#' Check the original table's units before using the values in a new analysis.
 #'
 #' @format A data frame with 101 rows and 4 variables:
 #' \describe{
 #'   \item{Age Group}{Numeric vector representing the age groups from 0 to 100.}
-#'   \item{Both sexes}{Numeric vector representing the mortality rates for both
-#'   sexes combined.}
-#'   \item{Male}{Numeric vector representing the mortality rates for males.}
-#'   \item{Female}{Numeric vector representing the mortality rates for females.}
+#'   \item{Both sexes}{Mortality values for both sexes combined.}
+#'   \item{Male}{Mortality values for males.}
+#'   \item{Female}{Mortality values for females.}
 #' }
-#' @source {Khader to add the reference!}
+#' @source The package identifies the table as Jordan, 2019. The original
+#' source indicator and units have not been documented.
 "df_lifeTable_Jordan"
 
 #' Partitioned Survival Model (PSM) Parameters
@@ -60,9 +62,9 @@
 #'   Survival compared to the general population all-cause mortality, 5.6.}
 #'   \item{smr_PPS}{Standardized Mortality Ratio (SMR) for the Post Progression
 #'   Survival compared to the general population all-cause mortality, 10.64.}
-#'   \item{cure_threshold}{The time in years at which those in the EFS are
-#'   considered cured, 10. Beyond this time, the mortality hazard rates for the
-#'   EFS and PPS is set by the `smr_EFS` and `smr_PPS` parameters, respectively.}
+#'   \item{cure_threshold}{Years from model entry to the end of progression
+#'   risk (default 10). Survivors remain in their respective states until
+#'   death. See \code{\link{calculate_markov_trace}}.}
 #'   \item{GD2_unit_mg}{Unit dose of Dinutuximab β (GD2) in milligrams, 20.}
 #'   \item{GD2_dose_days}{Number of days on Dinutuximab β per cycle, 5.}
 #'   \item{GD2_unit_price}{Unit price of Dinutuximab β, 8790.26.}
@@ -123,10 +125,12 @@
 #'   \item{Iri_unit_price}{Unit price of Irinotecan, 4.4.}
 #'   \item{u_EFS}{Utility value for Event-Free Survival (EFS), 0.84.}
 #'   \item{u_PPS}{Utility value for Post-Progression Survival (PPS), 0.56.}
-#'   \item{df_life_table}{dataframe representing the Life Table for Jordan:
+#'   \item{df_life_table}{Life table for calculating mortality after the threshold.
 #'     \describe{
-#'       \item{age}{Numeric vector representing the age groups from 0 to 100.}
-#'       \item{prob}{Numeric vector representing the mortality rates.}
+#'       \item{age}{Age in completed years at the start of each interval.}
+#'       \item{probs}{Annual probabilities of death before the next birthday,
+#'       conditional on survival to the specified age. Values must be at least
+#'       zero and less than one.}
 #'     }
 #'   }
 #' }

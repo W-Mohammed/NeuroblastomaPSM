@@ -8,19 +8,21 @@
 A data frame with 101 rows and 4 variables:
 \describe{
   \item{Age Group}{Numeric vector representing the age groups from 0 to 100.}
-  \item{Both sexes}{Numeric vector representing the mortality rates for both
-  sexes combined.}
-  \item{Male}{Numeric vector representing the mortality rates for males.}
-  \item{Female}{Numeric vector representing the mortality rates for females.}
+  \item{Both sexes}{Mortality values for both sexes combined.}
+  \item{Male}{Mortality values for males.}
+  \item{Female}{Mortality values for females.}
 }
 }
 \source{
-{Khader to add the reference!}
+The package identifies the table as Jordan, 2019. The original
+source indicator and units have not been documented.
 }
 \usage{
 df_lifeTable_Jordan
 }
 \description{
-This dataset provides mortality rates for different age groups, split by sex. The data includes mortality rates for both sexes combined, as well as separately for males and females.
+The model uses the values for both sexes as annual death probabilities
+for the year starting at each listed age. This is an input assumption.
+Check the original table's units before using the values in a new analysis.
 }
 \keyword{datasets}

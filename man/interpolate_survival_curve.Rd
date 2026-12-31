@@ -16,11 +16,11 @@ interpolate_survival_curve(
 \item{survival_curve_ages}{A numeric vector representing the ages corresponding to the
 survival probabilities.}
 
-\item{survival_curve}{A numeric vector of mortality probabilities (the
-probability of dying) corresponding to `age`.}
+\item{survival_curve}{Cumulative survival probabilities at the supplied
+ages. Values must be strictly between zero and one for the log cumulative
+hazard to be finite.}
 
-\item{target_ages}{A numeric vector of ages for which the hazard rates are to
-be predicted.}
+\item{target_ages}{Ages at which to predict survival.}
 
 \item{interpolation_model}{A character string specifying the model to use for
 fitting the log cumulative hazard. Options are "gam" (default) for
@@ -33,18 +33,13 @@ population under study compared to a standard population. An SMR of 1
 than 1 indicates higher mortality in the study population.}
 }
 \value{
-A numeric vector of the interpolated survival function (curve).
-ages.
+A numeric vector of survival probabilities at the target ages.
 }
 \description{
-This function fits a regression model to interpolate (calculate) the
-probability of dying for a range of user-specified ages. The fitted model
-regresses the cumulative hazard rate, which is transformed from the input
-survival function (curve), on the corresponding age.
-The cumulative hazard (\eqn{H(t)}) is related to the survival function
-(\eqn{S(t)}) by:
-\deqn{H(t) = -\log(S(t))}
-where \eqn{S(t)} is the survival probability up to time \eqn{t}.
+This function smooths log cumulative hazard over age and converts the
+predictions back to survival probabilities. It retains the time origin
+of the input survival curve. For conditional survival after the cure
+threshold, use \code{\link{calculate_markov_trace}}.
 }
 \examples{
 \dontrun{
@@ -54,7 +49,8 @@ df_lifeTable <- NeuroblastomaPSM::df_lifeTable_Jordan
 age <- df_lifeTable$`Age Group`
 mortality_probs <- df_lifeTable$`Both sexes`
 mortality_probs <- mortality_probs[age >= model_starting_age]
-age <- age[age >= model_starting_age]
+# Each annual probability contributes to survival at the next birthday.
+age <- age[age >= model_starting_age] + 1
 
 # Calculate the survival curve for the modeled cohort
 survival_curve <- NeuroblastomaPSM::get_lifeTable_survival_curve(
@@ -62,7 +58,7 @@ survival_curve <- NeuroblastomaPSM::get_lifeTable_survival_curve(
 )
 
 # Define output ages
-target_ages <- seq(model_starting_age, 29, 7/365)
+target_ages <- seq(min(age), 29, 7/365)
 
 # Interpolate Survival Curve
 v_interpolated_curve <- NeuroblastomaPSM::interpolate_survival_curve(
